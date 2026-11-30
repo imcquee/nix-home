@@ -36,15 +36,26 @@ vim.lsp.config("eslint", {
 -- Forward attention codes from terminal buffers (e.g. Claude Code in sidekick) to
 -- the outer terminal. Neovim swallows them otherwise, so Zellij's inbox only sees
 -- the pane go quiet. OSC 9 / 99 / 777 are notifications ("needs you"); OSC 9;4 is
--- progress ("working" / done).
+-- progress ("working" / done). OSC 7501 is the program-status protocol that Claude
+-- Code 2.1.295+ uses (idle / working / done / blocked / error) and Zellij reads natively.
 local osc_forward = vim.api.nvim_create_augroup("osc_forward", { clear = true })
 local progress_bufs = {}
+local status_bufs = {}
 
 vim.api.nvim_create_autocmd("TermRequest", {
   group = osc_forward,
   callback = function(ev)
     local seq = ev.data.sequence
-    if seq:match("^\27%]9;") or seq:match("^\27%]99;") or seq:match("^\27%]777;notify;") then
+    if seq:match("^\27%]7501;%?") then
+      -- Claude Code probes "OSC 7501 ; ?" at startup and only reports status if the
+      -- terminal answers. Neovim doesn't, so answer for the outer terminal (Zellij).
+      local chan = vim.bo[ev.buf].channel
+      if chan and chan > 0 then pcall(vim.api.nvim_chan_send, chan, "\27]7501;?\27\\") end
+    elseif seq:match("^\27%]7501;") then
+      local state = seq:match("state=(%a+)")
+      if state then status_bufs[ev.buf] = (state ~= "clear" and state ~= "idle") or nil end
+      vim.api.nvim_ui_send(seq .. (ev.data.terminator or "\27\\"))
+    elseif seq:match("^\27%]9;") or seq:match("^\27%]99;") or seq:match("^\27%]777;notify;") then
       local state = seq:match("^\27%]9;4;(%d)")
       if state then progress_bufs[ev.buf] = state ~= "0" or nil end
       vim.api.nvim_ui_send(seq .. (ev.data.terminator or "\a"))
@@ -52,13 +63,17 @@ vim.api.nvim_create_autocmd("TermRequest", {
   end,
 })
 
--- A terminal that dies mid-task never sends "done", so clear its progress
+-- A terminal that dies mid-task never sends "done", so clear its progress/status
 vim.api.nvim_create_autocmd({ "TermClose", "BufWipeout" }, {
   group = osc_forward,
   callback = function(ev)
     if progress_bufs[ev.buf] then
       progress_bufs[ev.buf] = nil
       vim.api.nvim_ui_send("\27]9;4;0;\a")
+    end
+    if status_bufs[ev.buf] then
+      status_bufs[ev.buf] = nil
+      vim.api.nvim_ui_send("\27]7501;state=clear\27\\")
     end
   end,
 })

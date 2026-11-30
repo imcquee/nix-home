@@ -81,7 +81,21 @@ set("n", "<leader>b", function()
     current = false,
     sort_lastused = true,
   })
-end, { desc = "Live Grep" })
+end, { desc = "Buffers" })
+set("n", "<leader>B", function()
+  Snacks.picker.buffers({
+    current = false,
+    sort_lastused = true,
+    title = "Diff current buffer with...",
+    confirm = function(picker, item)
+      picker:close()
+      if not item or not item.buf then return end
+      vim.cmd("diffthis")
+      vim.cmd("vertical sbuffer " .. item.buf)
+      vim.cmd("diffthis")
+    end,
+  })
+end, { desc = "Diff with buffer" })
 set("n", "gd", function() Snacks.picker.lsp_definitions() end, { desc = "Go to Definition" })
 set("n", "gD", function() Snacks.picker.lsp_declarations() end, { desc = "Go to Declaration" })
 set("n", "gR", function() Snacks.picker.lsp_references() end, { desc = "Go to References" })
