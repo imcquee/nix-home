@@ -13,6 +13,22 @@ require("gitsigns").setup({
     local gs = require("gitsigns")
     local set = vim.keymap.set
 
+    set("n", "]c", function()
+      if vim.wo.diff then
+        vim.cmd.normal({ "]c", bang = true })
+      else
+        gs.nav_hunk("next")
+      end
+    end, { buffer = bufnr, desc = "Next git change" })
+
+    set("n", "[c", function()
+      if vim.wo.diff then
+        vim.cmd.normal({ "[c", bang = true })
+      else
+        gs.nav_hunk("prev")
+      end
+    end, { buffer = bufnr, desc = "Prev git change" })
+
     set("n", "<leader>hb", function() gs.blame_line({ full = true }) end,
       { buffer = bufnr, desc = "Blame line (full)" })
 

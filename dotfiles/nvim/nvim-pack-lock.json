@@ -18,7 +18,7 @@
       "src": "https://github.com/hrsh7th/cmp-cmdline.git"
     },
     "cmp-nvim-lsp": {
-      "rev": "cbc7b02bb99fae35cb42f514762b89b5126651ef",
+      "rev": "cd4ee08a988deb47ac3726f418fb27fe1a95729d",
       "src": "https://github.com/hrsh7th/cmp-nvim-lsp.git"
     },
     "cmp-path": {
@@ -38,11 +38,11 @@
       "src": "https://github.com/folke/flash.nvim.git"
     },
     "gitsigns.nvim": {
-      "rev": "5be654f2232c10ddcad19c1607a67b6b4b78fc29",
+      "rev": "8ea60d7e3a4379bc1700231d4e5c8869175a6967",
       "src": "https://github.com/lewis6991/gitsigns.nvim.git"
     },
     "grug-far.nvim": {
-      "rev": "11595bf747edc270bce2069d1020502ad4ae56cf",
+      "rev": "91b7e58b6ffc6ddad5acb7a7c1df21257724449e",
       "src": "https://github.com/MagicDuck/grug-far.nvim.git"
     },
     "inspect.lua": {
@@ -50,7 +50,7 @@
       "src": "https://github.com/kikito/inspect.lua.git"
     },
     "jj.nvim": {
-      "rev": "cfcd8fe8316ecc427dc98379e24e0605e91ea3e4",
+      "rev": "a3ca5ee11c36ac81794e9e8480309b139bd75113",
       "src": "https://github.com/NicolasGB/jj.nvim.git"
     },
     "kanagawa": {
@@ -62,19 +62,19 @@
       "src": "https://github.com/folke/lazydev.nvim.git"
     },
     "mini.icons": {
-      "rev": "98faae31e9be1cc054ae63485e58ceb185efcad0",
+      "rev": "5d58117d176c133f4cb5585ec8cb3450881c89a0",
       "src": "https://github.com/nvim-mini/mini.icons.git"
     },
     "mini.pairs": {
-      "rev": "b1c5a726921b7a8c9321e9a7a208aa0571de5810",
+      "rev": "e332261859814c307e72458222070f84b6d6f4e8",
       "src": "https://github.com/nvim-mini/mini.pairs.git"
     },
     "mini.surround": {
-      "rev": "8d5d0c5aa92449368ac251e85451d79d8f69d296",
+      "rev": "77f376bdebb3440ad13bc40b48062b29bccb7577",
       "src": "https://github.com/nvim-mini/mini.surround.git"
     },
     "multicursor.nvim": {
-      "rev": "704b99f10a72cc05d370cfeb294ff83412a8ab55",
+      "rev": "c574bfc1f7e63dfea3e64b8453c9f7c660127238",
       "src": "https://github.com/jake-stewart/multicursor.nvim.git"
     },
     "neotest": {
@@ -90,7 +90,7 @@
       "src": "https://github.com/MunifTanjim/nui.nvim"
     },
     "nvim-lspconfig": {
-      "rev": "16286347bdba1333c7d124d9de9fe6630731b2b2",
+      "rev": "588dd9e8b239e67d5bbf91eaeb112d6d77c74ace",
       "src": "https://github.com/neovim/nvim-lspconfig.git"
     },
     "nvim-nio": {
@@ -98,7 +98,7 @@
       "src": "https://github.com/nvim-neotest/nvim-nio.git"
     },
     "nvim-treesitter": {
-      "rev": "857651fce37eba032ebe28f3a206283cdc65c45a",
+      "rev": "d3b72927d068ca6d30a7e2abf2eea660a14414a9",
       "src": "https://github.com/nvim-treesitter/nvim-treesitter.git",
       "version": "'main'"
     },
@@ -107,7 +107,7 @@
       "src": "https://github.com/windwp/nvim-ts-autotag.git"
     },
     "package-info.nvim": {
-      "rev": "e2469495215f576771b4567786b3c5709e98d87a",
+      "rev": "26cf400c8807bba44be3d904e861badf82d94f55",
       "src": "https://github.com/vuki656/package-info.nvim"
     },
     "plenary.nvim": {
@@ -127,11 +127,11 @@
       "src": "https://github.com/tpope/vim-dadbod.git"
     },
     "vim-dadbod-completion": {
-      "rev": "a8dac0b3cf6132c80dc9b18bef36d4cf7a9e1fe6",
+      "rev": "8c65c6b02e8434e5360fc78097e489c05e899697",
       "src": "https://github.com/kristijanhusak/vim-dadbod-completion"
     },
     "vim-dadbod-ui": {
-      "rev": "afd07819d8efcefc3317205b855ad4e3513b0011",
+      "rev": "0295f0360f9f6eace055a4897e1b288ac1a6722d",
       "src": "https://github.com/kristijanhusak/vim-dadbod-ui"
     },
     "which-key.nvim": {
@@ -139,7 +139,7 @@
       "src": "https://github.com/folke/which-key.nvim.git"
     },
     "yazi.nvim": {
-      "rev": "6fa6e93fcf69b54a66e463f5639fc4ef62da8838",
+      "rev": "edb8d0563690b931fb9c3dfdee9d15c6b7a607a7",
       "src": "https://github.com/mikavilpas/yazi.nvim.git"
     }
   }
