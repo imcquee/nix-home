@@ -42,12 +42,19 @@ let
   # Run through the login shell so PATH and the environment match a normal terminal.
   # The -c string must parse in fish as well as POSIX shells (fish has no $0/"$@"),
   # so the binary is passed via an env var and no arguments are forwarded.
+  # The binary it execs is a copy inside the bundle (made at activation): macOS
+  # derives a process's bundle from where its executable lives, and zellij's
+  # desktop notifications (UNUserNotificationCenter) and Dock presence need that
+  # to be Zellij.app. Exec'ing the Homebrew path directly leaves it bundle-less.
   launcher = pkgs.writeScript "Zellij" ''
     #!/bin/sh
+    export ZELLIJ_APP_BIN="$(cd "$(dirname "$0")" && pwd)/${binName}"
     cd "$HOME"
-    export ZELLIJ_APP_BIN=${lib.escapeShellArg cfg.zellijPath}
     exec "''${SHELL:-/bin/zsh}" -l -c 'exec $ZELLIJ_APP_BIN terminal'
   '';
+
+  # Not "zellij": APFS is case-insensitive, so it would collide with the launcher.
+  binName = "zellij-bin";
 
   app = pkgs.runCommand "Zellij.app" { } ''
     mkdir -p $out/Contents/MacOS $out/Contents/Resources
@@ -66,7 +73,7 @@ in
     zellijPath = lib.mkOption {
       type = lib.types.str;
       default = "/opt/homebrew/opt/zellij/bin/zellij";
-      description = "zellij binary the app launches (default: the Homebrew build).";
+      description = "zellij binary copied into the app at activation (default: the Homebrew build).";
     };
 
     version = lib.mkOption {
@@ -83,7 +90,8 @@ in
 
     bundleIdentifier = lib.mkOption {
       type = lib.types.str;
-      default = "dev.zellij.terminal";
+      # zellij-terminal only turns on desktop notifications under this exact ID.
+      default = "dev.zellij.Zellij";
     };
 
     installDir = lib.mkOption {
@@ -103,11 +111,20 @@ in
 
   config = lib.mkIf (cfg.enable && pkgs.stdenv.isDarwin) {
     home.activation.zellijApp = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-      zellijAppStamp=${lib.escapeShellArg "${app}|${cfg.signingIdentity}"}
       zellijAppTarget=${lib.escapeShellArg target}
       zellijAppStampFile="$zellijAppTarget/Contents/Resources/.nix-stamp"
+      # Resolve the (Homebrew opt symlink) path so the copy is the real binary, and
+      # fold its hash into the stamp so a `brew upgrade` triggers a re-copy and re-sign.
+      zellijAppSrc=$(${pkgs.coreutils}/bin/realpath ${lib.escapeShellArg cfg.zellijPath} 2>/dev/null || true)
+      if [ -z "$zellijAppSrc" ] || [ ! -x "$zellijAppSrc" ]; then
+        echo "zellij-app: ${cfg.zellijPath} not found; skipping Zellij.app install" >&2
+        zellijAppStamp=
+      else
+        zellijAppBinHash=$(/usr/bin/shasum -a 256 "$zellijAppSrc" | cut -d' ' -f1)
+        zellijAppStamp=${lib.escapeShellArg "${app}|${cfg.signingIdentity}"}"|$zellijAppBinHash"
+      fi
 
-      if [ "$(cat "$zellijAppStampFile" 2>/dev/null)" != "$zellijAppStamp" ]; then
+      if [ -n "$zellijAppStamp" ] && [ "$(cat "$zellijAppStampFile" 2>/dev/null)" != "$zellijAppStamp" ]; then
         verboseEcho "Installing and signing $zellijAppTarget"
         identity=${lib.escapeShellArg cfg.signingIdentity}
         if [ "$identity" != "-" ] && ! /usr/bin/security find-identity -v -p codesigning | grep -qF "$identity"; then
@@ -115,13 +132,26 @@ in
           identity=-
         fi
 
+        # A bundle left behind by an interrupted install can still have the store's
+        # read-only dirs, which rm can't empty, so make it writable first.
+        if [ -e "$zellijAppTarget" ]; then
+          run chmod -R u+w "$zellijAppTarget"
+        fi
         run rm -rf "$zellijAppTarget"
         run /usr/bin/ditto ${app} "$zellijAppTarget"
         run chmod -R u+w "$zellijAppTarget"
+        run /bin/cp "$zellijAppSrc" "$zellijAppTarget/Contents/MacOS/${binName}"
         # The stamp lives in Resources, which is sealed by the signature, so write it first.
         if [ -z "''${DRY_RUN:-}" ]; then
           printf '%s' "$zellijAppStamp" > "$zellijAppStampFile"
         fi
+        # Nested code must be signed before the bundle that seals it.
+        # It runs as the app's process, so its signing identifier must be the bundle ID
+        # or macOS refuses it notification permission.
+        run /usr/bin/codesign --force --options runtime --timestamp=none \
+          --identifier ${lib.escapeShellArg cfg.bundleIdentifier} \
+          --sign "$identity" "$zellijAppTarget/Contents/MacOS/${binName}" \
+          || echo "zellij-app: codesign of zellij binary failed" >&2
         run /usr/bin/codesign --force --options runtime --timestamp=none \
           --sign "$identity" "$zellijAppTarget" \
           || echo "zellij-app: codesign failed (is the login keychain unlocked?)" >&2
@@ -132,6 +162,8 @@ in
         if [ -z "''${DRY_RUN:-}" ] && [ "$identity" != "-" ] \
           && /usr/sbin/spctl -a -vv -t exec "$zellijAppTarget" 2>&1 | grep -q REVOKED; then
           echo "zellij-app: certificate '$identity' is revoked; signing ad-hoc instead. Set programs.zellij-app.signingIdentity to a valid certificate." >&2
+          run /usr/bin/codesign --force --options runtime --timestamp=none \
+            --identifier ${lib.escapeShellArg cfg.bundleIdentifier} --sign - "$zellijAppTarget/Contents/MacOS/${binName}"
           run /usr/bin/codesign --force --options runtime --timestamp=none --sign - "$zellijAppTarget"
         fi
         run /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister \

@@ -136,7 +136,7 @@ in
     };
   };
 
-  # Signed Zellij.app launcher for `zellij terminal` (zellij itself comes from Homebrew)
+  # Signed Zellij.app for `zellij terminal` (the Homebrew zellij binary is copied into it on switch)
   home-manager.users.${userName} = {
     imports = [ ../../modules/zellij-app ];
     programs.zellij-app = {
