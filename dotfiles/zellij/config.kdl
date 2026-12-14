@@ -516,3 +516,9 @@ pane_frames false
 // can be useful for removing wrappers around commands
 // Note: be sure to escape backslashes and similar characters properly
 // post_command_discovery_hook "echo $RESURRECT_COMMAND | sed <your_regex_here>"
+
+// Zellij's own terminal window (`zellij terminal` / Zellij.app); matches Ghostty
+terminal {
+    font "JetBrainsMono Nerd Font Mono"
+    font_size 12
+}

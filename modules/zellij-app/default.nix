@@ -71,7 +71,7 @@ in
 
     version = lib.mkOption {
       type = lib.types.str;
-      default = "0.46.0";
+      default = "0.46.1";
       description = "Version shown in Finder's Get Info.";
     };
 
