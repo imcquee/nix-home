@@ -29,6 +29,5 @@ _:
   "utm"
   "microsoft-remote-desktop"
   "claude"
-  "topnotch"
   "omnidisksweeper"
 ]

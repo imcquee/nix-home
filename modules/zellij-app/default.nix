@@ -7,24 +7,6 @@
 let
   cfg = config.programs.zellij-app;
 
-  pythonWithPillow = pkgs.python3.withPackages (ps: [ ps.pillow ]);
-
-  # Pad the (non-square) logo onto a transparent 1024x1024 canvas, with the
-  # margin macOS icons normally have, then emit a multi-resolution .icns.
-  icns = pkgs.runCommand "zellij-app-icon" { nativeBuildInputs = [ pythonWithPillow ]; } ''
-    mkdir -p $out
-    python3 -I - ${cfg.icon} $out/Zellij.icns <<'EOF'
-    import sys
-    from PIL import Image
-    src = Image.open(sys.argv[1]).convert("RGBA")
-    scale = 860 / max(src.size)
-    src = src.resize((round(src.width * scale), round(src.height * scale)), Image.LANCZOS)
-    canvas = Image.new("RGBA", (1024, 1024), (0, 0, 0, 0))
-    canvas.paste(src, ((1024 - src.width) // 2, (1024 - src.height) // 2), src)
-    canvas.save(sys.argv[2], format="ICNS")
-    EOF
-  '';
-
   infoPlist = pkgs.writeText "Info.plist" (lib.generators.toPlist { escape = true; } {
     CFBundleName = "Zellij";
     CFBundleDisplayName = "Zellij";
@@ -39,13 +21,6 @@ let
     NSHighResolutionCapable = true;
   });
 
-  # Run through the login shell so PATH and the environment match a normal terminal.
-  # The -c string must parse in fish as well as POSIX shells (fish has no $0/"$@"),
-  # so the binary is passed via an env var and no arguments are forwarded.
-  # The binary it execs is a copy inside the bundle (made at activation): macOS
-  # derives a process's bundle from where its executable lives, and zellij's
-  # desktop notifications (UNUserNotificationCenter) and Dock presence need that
-  # to be Zellij.app. Exec'ing the Homebrew path directly leaves it bundle-less.
   launcher = pkgs.writeScript "Zellij" ''
     #!/bin/sh
     export ZELLIJ_APP_BIN="$(cd "$(dirname "$0")" && pwd)/${binName}"
@@ -53,14 +28,13 @@ let
     exec "''${SHELL:-/bin/zsh}" -l -c 'exec $ZELLIJ_APP_BIN terminal'
   '';
 
-  # Not "zellij": APFS is case-insensitive, so it would collide with the launcher.
   binName = "zellij-bin";
 
   app = pkgs.runCommand "Zellij.app" { } ''
     mkdir -p $out/Contents/MacOS $out/Contents/Resources
     cp ${infoPlist} $out/Contents/Info.plist
     cp ${launcher} $out/Contents/MacOS/Zellij
-    cp ${icns}/Zellij.icns $out/Contents/Resources/Zellij.icns
+    cp ${cfg.icon} $out/Contents/Resources/Zellij.icns
     chmod +x $out/Contents/MacOS/Zellij
   '';
 
@@ -84,13 +58,12 @@ in
 
     icon = lib.mkOption {
       type = lib.types.path;
-      default = ./logo.png;
-      description = "PNG used for the app icon; padded to a square automatically.";
+      default = ./Zellij.icns;
+      description = "macOS .icns file used for the app icon.";
     };
 
     bundleIdentifier = lib.mkOption {
       type = lib.types.str;
-      # zellij-terminal only turns on desktop notifications under this exact ID.
       default = "dev.zellij.Zellij";
     };
 
