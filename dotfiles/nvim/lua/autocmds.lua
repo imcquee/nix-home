@@ -38,9 +38,12 @@ vim.lsp.config("eslint", {
 -- the pane go quiet. OSC 9 / 99 / 777 are notifications ("needs you"); OSC 9;4 is
 -- progress ("working" / done). OSC 7501 is the program-status protocol that Claude
 -- Code 2.1.295+ uses (idle / working / done / blocked / error) and Zellij reads natively.
+-- OSC 0 / 2 is the window title Claude sets to the session's topic. Zellij names the tab
+-- after it, so pass it on, but only from sidekick CLIs so plain shells don't rename the tab.
 local osc_forward = vim.api.nvim_create_augroup("osc_forward", { clear = true })
 local progress_bufs = {}
 local status_bufs = {}
+local title_bufs = {}
 
 vim.api.nvim_create_autocmd("TermRequest", {
   group = osc_forward,
@@ -59,6 +62,9 @@ vim.api.nvim_create_autocmd("TermRequest", {
       local state = seq:match("^\27%]9;4;(%d)")
       if state then progress_bufs[ev.buf] = state ~= "0" or nil end
       vim.api.nvim_ui_send(seq .. (ev.data.terminator or "\a"))
+    elseif seq:match("^\27%][02];") and vim.b[ev.buf].sidekick_cli then
+      title_bufs[ev.buf] = true
+      vim.api.nvim_ui_send(seq .. (ev.data.terminator or "\a"))
     end
   end,
 })
@@ -74,6 +80,10 @@ vim.api.nvim_create_autocmd({ "TermClose", "BufWipeout" }, {
     if status_bufs[ev.buf] then
       status_bufs[ev.buf] = nil
       vim.api.nvim_ui_send("\27]7501;state=clear\27\\")
+    end
+    if title_bufs[ev.buf] then
+      title_bufs[ev.buf] = nil
+      vim.api.nvim_ui_send("\27]2;\a")
     end
   end,
 })
