@@ -82,7 +82,7 @@ in
     };
   };
 
-  config = lib.mkIf (cfg.enable && pkgs.stdenv.isDarwin) {
+  config = lib.mkIf (cfg.enable && pkgs.stdenv.hostPlatform.isDarwin) {
     home.activation.zellijApp = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
       zellijAppTarget=${lib.escapeShellArg target}
       zellijAppStampFile="$zellijAppTarget/Contents/Resources/.nix-stamp"
