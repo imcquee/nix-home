@@ -1,0 +1,5 @@
+{
+  "defaultProvider": "ollama",
+  "defaultModel": "qwen3.8:27b",
+  "lastChangelogVersion": "1.10.0"
+}

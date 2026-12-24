@@ -3,6 +3,7 @@
   lib,
   inputs,
   userName,
+  homeDir,
   fullName,
   zen-browser,
   ...
@@ -115,6 +116,18 @@
 
   # Add device specific packages
   environment.systemPackages = pkgs.callPackage ./packages.nix { zen-browser = zen-browser; inputs = inputs; };
+
+  # Link only the settings: ~/.pi/agent also holds credentials and sessions
+  home-manager.users.${userName} =
+    { config, ... }:
+    {
+      home.file = {
+        ".pi/agent/models.json".source =
+          config.lib.file.mkOutOfStoreSymlink "${homeDir}/nix-home/dotfiles/pi/models.json";
+        ".pi/agent/settings.json".source =
+          config.lib.file.mkOutOfStoreSymlink "${homeDir}/nix-home/dotfiles/pi/settings.json";
+      };
+    };
 
   system.stateVersion = "24.05";
 }

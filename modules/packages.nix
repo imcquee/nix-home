@@ -28,6 +28,7 @@ let
     copilot-language-server
     github-copilot-cli
     claude-code
+    codex
 
     # Nerd Fonts
     nerd-fonts.jetbrains-mono

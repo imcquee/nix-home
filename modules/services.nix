@@ -16,14 +16,15 @@
   services.ollama = {
     enable = true;
     loadModels = [
-      "llama3.3:70b-instruct-q2_K"
-      "qwen2.5:32b"
+      "qwen3.8:27b"
     ];
     package = pkgs.ollama-cuda;
+    # Default is 32k; coding agents need more. Keep in sync with dotfiles/pi/models.json
+    environmentVariables.OLLAMA_CONTEXT_LENGTH = "131072";
   };
 
   # Enable OpenWebUI, reachable over Tailscale only. Run once on the host:
-  #   sudo tailscale serve --bg 8080
+  #   sudo tailscale serve --bg --https=8443 8080
   services.open-webui = {
     enable = true;
     host = "127.0.0.1";

@@ -18,6 +18,9 @@ with pkgs;
   # Browser
   zen-browser.packages.x86_64-linux.default
 
+  # Local coding agent (uses Ollama, see dotfiles/pi)
+  pi-coding-agent
+
   # EFI Boot Manage
   efibootmgr
 
