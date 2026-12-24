@@ -44,6 +44,9 @@ jj-starship.url = "github:dmmulroy/jj-starship";
     zen-browser.url = "github:MarceColl/zen-browser-flake";
     nur.url = "github:nix-community/NUR";
     claude-code.url = "github:sadjow/claude-code-nix";
+    # Temporary: remove with the overlay below once nixpkgs has atuin >= 18.29.0
+    atuin.url = "github:atuinsh/atuin/v18.29.0";
+    atuin.inputs.nixpkgs.follows = "nixpkgs";
   };
 
   outputs =
@@ -163,6 +166,14 @@ jj-starship.url = "github:dmmulroy/jj-starship";
             nixpkgs.overlays = [
               jj-starship.overlays.default
               claude-code.overlays.default
+              # Use atuin's own flake until nixpkgs catches up
+              (final: prev: {
+                atuin =
+                  if prev.lib.versionOlder prev.atuin.version "18.29.0" then
+                    inputs.atuin.packages.${prev.stdenv.hostPlatform.system}.atuin
+                  else
+                    prev.atuin;
+              })
             ];
           }
           ./hosts/MBA2025/configuration.nix

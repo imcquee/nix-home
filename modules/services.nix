@@ -22,10 +22,11 @@
     package = pkgs.ollama-cuda;
   };
 
-  # Enable OpenWebUI
+  # Enable OpenWebUI, reachable over Tailscale only. Run once on the host:
+  #   sudo tailscale serve --bg 8080
   services.open-webui = {
     enable = true;
-    host = "0.0.0.0";
+    host = "127.0.0.1";
     port = 8080;
   };
 
