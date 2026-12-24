@@ -45,6 +45,46 @@ local progress_bufs = {}
 local status_bufs = {}
 local title_bufs = {}
 
+-- Sidekick tags its buffers with b:sidekick_cli, but a claude terminal that sidekick didn't
+-- start (e.g. adopted/restored) has no tag. Fall back to the terminal's command name.
+local function is_cli_buf(buf)
+  if vim.b[buf].sidekick_cli then return true end
+  return vim.bo[buf].buftype == "terminal" and vim.api.nvim_buf_get_name(buf):match("[:/]claude$") ~= nil
+end
+
+-- Zellij's tab bar only shows a pane title while that pane is focused, so the title
+-- vanishes as soon as another pane takes focus. Also name the tab after it. Targets this
+-- nvim's own tab by id (so it works from a background tab) and only touches tabs still
+-- named "Tab #N" or whose name we set ourselves, leaving manual renames alone.
+local tab_names = {} -- tab_id -> last name we set
+local function rename_tab(title)
+  local pane_id = tonumber(vim.env.ZELLIJ_PANE_ID)
+  -- "Claude Code" is the placeholder Claude sets at startup, before it has a topic
+  if not (vim.env.ZELLIJ and pane_id and title and title ~= "" and title ~= "Claude Code") then return end
+  local function warn(what, res)
+    vim.schedule(function()
+      vim.notify(("zellij %s failed: %s"):format(what, vim.trim(res.stderr or "")), vim.log.levels.WARN)
+    end)
+  end
+  vim.system({ "zellij", "action", "list-panes", "--tab", "--json" }, { text = true }, function(res)
+    if res.code ~= 0 then return warn("list-panes", res) end
+    local ok, panes = pcall(vim.json.decode, res.stdout)
+    if not ok then return end
+    for _, p in ipairs(panes) do
+      if not p.is_plugin and p.id == pane_id then
+        local default = p.tab_name:match("^Tab #%d+$") ~= nil
+        if p.tab_name ~= title and (default or tab_names[p.tab_id] == p.tab_name) then
+          tab_names[p.tab_id] = title
+          vim.system({ "zellij", "action", "rename-tab", "--tab-id", tostring(p.tab_id), title }, { text = true }, function(r)
+            if r.code ~= 0 then warn("rename-tab", r) end
+          end)
+        end
+        return
+      end
+    end
+  end)
+end
+
 vim.api.nvim_create_autocmd("TermRequest", {
   group = osc_forward,
   callback = function(ev)
@@ -62,9 +102,10 @@ vim.api.nvim_create_autocmd("TermRequest", {
       local state = seq:match("^\27%]9;4;(%d)")
       if state then progress_bufs[ev.buf] = state ~= "0" or nil end
       vim.api.nvim_ui_send(seq .. (ev.data.terminator or "\a"))
-    elseif seq:match("^\27%][02];") and vim.b[ev.buf].sidekick_cli then
+    elseif seq:match("^\27%][02];") and is_cli_buf(ev.buf) then
       title_bufs[ev.buf] = true
       vim.api.nvim_ui_send(seq .. (ev.data.terminator or "\a"))
+      rename_tab(seq:match("^\27%][02];(.*)$"))
     end
   end,
 })

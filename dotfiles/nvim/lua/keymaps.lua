@@ -19,6 +19,39 @@ set('n', '<leader>aa', function() require("sidekick.cli").toggle() end,
 set('n', '<leader>ac', function() require("sidekick.cli").toggle({ name = "claude" }) end,
   { desc = "sidekick claude" })
 
+-- Pick a past agent thread with `atuin resume`, then reopen it as a sidekick session.
+-- `--print` makes atuin emit the resume command instead of running it; we run that
+-- command inside a sidekick terminal so it gets the normal split/toggle behavior.
+set('n', '<leader>ar', function()
+  local out = vim.fn.tempname()
+  local buf = vim.api.nvim_create_buf(false, true)
+  local w, h = math.floor(vim.o.columns * 0.8), math.floor(vim.o.lines * 0.7)
+  local win = vim.api.nvim_open_win(buf, true, {
+    relative = "editor", style = "minimal", border = "rounded", title = " atuin resume ",
+    width = w, height = h,
+    col = math.floor((vim.o.columns - w) / 2), row = math.floor((vim.o.lines - h) / 2),
+  })
+  vim.fn.jobstart({ "sh", "-c", 'atuin resume --print > "$1"', "sh", out }, {
+    term = true,
+    on_exit = function()
+      if vim.api.nvim_win_is_valid(win) then vim.api.nvim_win_close(win, true) end
+      local f = io.open(out, "r")
+      if not f then return end
+      local cmdline = vim.trim(f:read("a") or "")
+      f:close()
+      os.remove(out)
+      if cmdline == "" then return end -- picker cancelled
+      vim.schedule(function()
+        local name = "atuin_resume"
+        local cli = require("sidekick.config").cli
+        cli.tools[name] = { cmd = { "sh", "-c", cmdline }, is_proc = "\\<claude\\>" }
+        require("sidekick.cli").show({ name = name, focus = true })
+      end)
+    end,
+  })
+  vim.cmd.startinsert()
+end, { desc = "sidekick resume (atuin)" })
+
 set('n', '<leader>as', function() require("sidekick.cli").select({ filter = { installed = true } }) end,
   { desc = "Select CLI" })
 
