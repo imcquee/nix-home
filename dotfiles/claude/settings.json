@@ -1,0 +1,8 @@
+{
+  "model": "opus[1m]",
+  "autoCompactWindow": 1000000,
+  "enabledPlugins": {
+    "lua-lsp@claude-plugins-official": true,
+    "typescript-lsp@claude-plugins-official": true
+  }
+}

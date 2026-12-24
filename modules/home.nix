@@ -82,6 +82,10 @@ in
   home.file.".config/jjui".source =
     config.lib.file.mkOutOfStoreSymlink "${homeDir}/nix-home/dotfiles/jjui";
 
+  # Claude Code settings only: the rest of ~/.claude holds credentials and history
+  home.file.".claude/settings.json".source =
+    config.lib.file.mkOutOfStoreSymlink "${homeDir}/nix-home/dotfiles/claude/settings.json";
+
   # Copy symlink for Ghostty
   home.file.".config/ghostty".source =
     if pkgs.stdenv.hostPlatform.isDarwin then

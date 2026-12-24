@@ -44,7 +44,7 @@ jj-starship.url = "github:dmmulroy/jj-starship";
     zen-browser.url = "github:MarceColl/zen-browser-flake";
     nur.url = "github:nix-community/NUR";
     claude-code.url = "github:sadjow/claude-code-nix";
-    # Temporary: remove with the overlay below once nixpkgs has atuin >= 18.29.0
+    # Temporary: remove with atuinOverlay below once nixpkgs has atuin >= 18.29.0
     atuin.url = "github:atuinsh/atuin/v18.29.0";
     atuin.inputs.nixpkgs.follows = "nixpkgs";
   };
@@ -78,6 +78,15 @@ jj-starship.url = "github:dmmulroy/jj-starship";
         withGUI = false;
         homeDir = "/home/${userInfo.userName}";
       };
+
+      # Use atuin's own flake until nixpkgs catches up
+      atuinOverlay = final: prev: {
+        atuin =
+          if prev.lib.versionOlder prev.atuin.version "18.29.0" then
+            inputs.atuin.packages.${prev.stdenv.hostPlatform.system}.atuin
+          else
+            prev.atuin;
+      };
     in
     {
       # Configuration for my dev machine
@@ -99,7 +108,7 @@ jj-starship.url = "github:dmmulroy/jj-starship";
           ./modules/services.nix
           ./modules/elevated-packages.nix
           ./modules/niri.nix
-          { nixpkgs.overlays = [ nur.overlays.default claude-code.overlays.default ]; }
+          { nixpkgs.overlays = [ nur.overlays.default claude-code.overlays.default atuinOverlay ]; }
           home-manager.nixosModules.home-manager
           ./modules/home-manager.nix
         ];
@@ -124,7 +133,7 @@ jj-starship.url = "github:dmmulroy/jj-starship";
           ./modules/elevated-packages.nix
           ./modules/gaming.nix
           jovian-nixos.nixosModules.default
-          { nixpkgs.overlays = [ nur.overlays.default claude-code.overlays.default ]; }
+          { nixpkgs.overlays = [ nur.overlays.default claude-code.overlays.default atuinOverlay ]; }
           home-manager.nixosModules.home-manager
           ./modules/home-manager.nix
         ];
@@ -141,7 +150,7 @@ jj-starship.url = "github:dmmulroy/jj-starship";
             homeDir = "/Users/${userInfo.userName}";
           };
         modules = [
-          { nixpkgs.overlays = [ claude-code.overlays.default ]; }
+          { nixpkgs.overlays = [ claude-code.overlays.default atuinOverlay ]; }
           ./hosts/mini/configuration.nix
           nix-homebrew.darwinModules.nix-homebrew
           ./hosts/mini/homebrew.nix
@@ -166,14 +175,7 @@ jj-starship.url = "github:dmmulroy/jj-starship";
             nixpkgs.overlays = [
               jj-starship.overlays.default
               claude-code.overlays.default
-              # Use atuin's own flake until nixpkgs catches up
-              (final: prev: {
-                atuin =
-                  if prev.lib.versionOlder prev.atuin.version "18.29.0" then
-                    inputs.atuin.packages.${prev.stdenv.hostPlatform.system}.atuin
-                  else
-                    prev.atuin;
-              })
+              atuinOverlay
             ];
           }
           ./hosts/MBA2025/configuration.nix
@@ -193,7 +195,7 @@ jj-starship.url = "github:dmmulroy/jj-starship";
           config = {
             allowUnfree = true;
           };
-          overlays = [ claude-code.overlays.default ];
+          overlays = [ claude-code.overlays.default atuinOverlay ];
         };
         extraSpecialArgs = {
           withGUI = defaults.withGUI;
