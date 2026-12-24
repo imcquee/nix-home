@@ -44,7 +44,6 @@ jj-starship.url = "github:dmmulroy/jj-starship";
     zen-browser.url = "github:MarceColl/zen-browser-flake";
     nur.url = "github:nix-community/NUR";
     claude-code.url = "github:sadjow/claude-code-nix";
-    multiverse.url = "github:fzakaria/nixpkgs-multiverse";
   };
 
   outputs =
@@ -164,12 +163,12 @@ jj-starship.url = "github:dmmulroy/jj-starship";
             nixpkgs.overlays = [
               jj-starship.overlays.default
               claude-code.overlays.default
-              (inputs.multiverse.lib.pinOverlay { pins.yt-dlp = "2026.03.17"; })
             ];
           }
           ./hosts/MBA2025/configuration.nix
           nix-homebrew.darwinModules.nix-homebrew
           ./hosts/MBA2025/homebrew.nix
+          ./modules/security-scan.nix
           ./modules/path.nix
           home-manager.darwinModules.home-manager
           ./modules/home-manager.nix
