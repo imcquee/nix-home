@@ -172,6 +172,45 @@ set({ "n", "v" }, "<M-y>", "<cmd>Yazi<cr>", {
   desc = "Open yazi at the current file"
 })
 
+-- Neovim's terminal can't show images, so run yazi in a zellij pane to get image and
+-- mddog previews. The file picked with Enter opens in this Neovim.
+set("n", "<M-Y>", function()
+  if not vim.env.ZELLIJ then return vim.cmd("Yazi") end
+  local chosen = vim.fn.tempname()
+  local file = vim.api.nvim_buf_get_name(0)
+  local target = vim.uv.fs_stat(file) and file or vim.fn.getcwd()
+  vim.system({
+    "zellij", "run",
+    "--floating", "--close-on-exit", "--block-until-exit",
+    "--width", "90%", "--height", "90%",
+    "--name", "yazi",
+    "--cwd", vim.fn.getcwd(),
+    "--", "yazi", "--chooser-file=" .. chosen, target,
+  }, {}, vim.schedule_wrap(function()
+    if not vim.uv.fs_stat(chosen) then return end
+    for _, path in ipairs(vim.fn.readfile(chosen)) do
+      vim.cmd.edit(vim.fn.fnameescape(path))
+    end
+    vim.fn.delete(chosen)
+  end))
+end, { desc = "Open yazi in a zellij pane (image previews)" })
+
+-- mddog refuses to run inside zellij, so preview in a separate Ghostty window
+set("n", "<leader>mp", function()
+  local file = vim.api.nvim_buf_get_name(0)
+  if vim.fn.has("mac") == 0 then
+    return vim.notify("mddog preview is only set up for macOS", vim.log.levels.WARN)
+  end
+  if not vim.uv.fs_stat(file) then
+    return vim.notify("mddog: save the buffer to a file first", vim.log.levels.WARN)
+  end
+  vim.cmd("silent! update")
+  vim.system({
+    "open", "-na", "Ghostty", "--args", "--fullscreen=false",
+    "-e", "env", "-u", "ZELLIJ", "/opt/homebrew/bin/mdd", file,
+  })
+end, { desc = "Preview Markdown in mddog" })
+
 set("n", "<leader>cw", "<cmd>Yazi cwd<cr>", {
   desc = "Open the file manager in nvim's working directory"
 })

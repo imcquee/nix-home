@@ -62,6 +62,10 @@ in
   home.file.".config/helix".source =
     config.lib.file.mkOutOfStoreSymlink "${homeDir}/nix-home/dotfiles/helix";
 
+  # Copy symlink for Yazi
+  home.file.".config/yazi".source =
+    config.lib.file.mkOutOfStoreSymlink "${homeDir}/nix-home/dotfiles/yazi";
+
   # Copy symlink for Neovim
   home.file.".config/nvim".source =
     config.lib.file.mkOutOfStoreSymlink "${homeDir}/nix-home/dotfiles/nvim";

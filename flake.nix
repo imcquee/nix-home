@@ -47,6 +47,8 @@ jj-starship.url = "github:dmmulroy/jj-starship";
     # Temporary: remove with atuinOverlay below once nixpkgs has atuin >= 18.29.0
     atuin.url = "github:atuinsh/atuin/v18.29.0";
     atuin.inputs.nixpkgs.follows = "nixpkgs";
+    # Tangled CI runner (modules/spindle.nix)
+    tangled.url = "git+https://tangled.org/did:plc:j5hmlfdrwkvtxm7cjmu7j2is";
   };
 
   outputs =
@@ -106,6 +108,7 @@ jj-starship.url = "github:dmmulroy/jj-starship";
           ./modules/path.nix
           ./modules/nvidia.nix
           ./modules/services.nix
+          ./modules/spindle.nix
           ./modules/elevated-packages.nix
           ./modules/niri.nix
           { nixpkgs.overlays = [ nur.overlays.default claude-code.overlays.default atuinOverlay ]; }

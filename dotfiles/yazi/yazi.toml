@@ -1,0 +1,23 @@
+# Markdown previews rendered by mddog (https://mddog.dev/docs/yazi)
+[plugin]
+prepend_previewers = [
+  { url = "*.md", run = "mddog" },
+  { url = "*.markdown", run = "mddog" },
+]
+
+# Yazi's defaults (600x900) would shrink the page
+[preview]
+max_width = 4000
+max_height = 4000
+
+# mdd refuses to run inside zellij, so `O` offers it in its own Ghostty window. Enter still edits.
+[opener]
+mddog = [
+  { run = "open -na Ghostty --args --fullscreen=false -e env -u ZELLIJ /opt/homebrew/bin/mdd %s1", desc = "mddog (Ghostty window)", for = "macos", orphan = true },
+]
+
+[open]
+prepend_rules = [
+  { url = "*.md", use = ["edit", "mddog", "reveal"] },
+  { url = "*.markdown", use = ["edit", "mddog", "reveal"] },
+]

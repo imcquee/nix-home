@@ -22,6 +22,7 @@
     casks = pkgs.callPackage ./casks.nix { };
     brews = [
       "kotlin-lsp"
+      "mddog"
       "zellij"
     ];
   };
