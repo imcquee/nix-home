@@ -5,30 +5,6 @@
       "src": "https://github.com/saghen/blink.cmp",
       "version": ">=0.0.0"
     },
-    "blink.nvim": {
-      "rev": "d1e7c7c45d45c6b6a25427bf62db4db73b03ff3d",
-      "src": "https://github.com/Saghen/blink.nvim.git"
-    },
-    "cmp-buffer": {
-      "rev": "b74fab3656eea9de20a9b8116afa3cfc4ec09657",
-      "src": "https://github.com/hrsh7th/cmp-buffer.git"
-    },
-    "cmp-cmdline": {
-      "rev": "d126061b624e0af6c3a556428712dd4d4194ec6d",
-      "src": "https://github.com/hrsh7th/cmp-cmdline.git"
-    },
-    "cmp-nvim-lsp": {
-      "rev": "cd4ee08a988deb47ac3726f418fb27fe1a95729d",
-      "src": "https://github.com/hrsh7th/cmp-nvim-lsp.git"
-    },
-    "cmp-path": {
-      "rev": "c642487086dbd9a93160e1679a1327be111cbc25",
-      "src": "https://github.com/hrsh7th/cmp-path.git"
-    },
-    "cmp_luasnip": {
-      "rev": "98d9cb5c2c38532bd9bdb481067b20fea8f32e90",
-      "src": "https://github.com/saadparwaiz1/cmp_luasnip.git"
-    },
     "conform.nvim": {
       "rev": "d016443b1275c990cb7b278777e1129ee403191f",
       "src": "https://github.com/stevearc/conform.nvim.git"
@@ -60,14 +36,6 @@
     "lazydev.nvim": {
       "rev": "0583847fc59842925555f133113fe920dbce07c8",
       "src": "https://github.com/folke/lazydev.nvim.git"
-    },
-    "lush.nvim": {
-      "rev": "9c60ec2279d62487d942ce095e49006af28eed6e",
-      "src": "https://github.com/rktjmp/lush.nvim.git"
-    },
-    "markdown-preview.nvim": {
-      "rev": "a923f5fc5ba36a3b17e289dc35dc17f66d0548ee",
-      "src": "https://github.com/iamcco/markdown-preview.nvim"
     },
     "mini.icons": {
       "rev": "5d58117d176c133f4cb5585ec8cb3450881c89a0",
@@ -122,10 +90,6 @@
       "rev": "74b06c6c75e4eeb3108ec01852001636d85a932b",
       "src": "https://github.com/nvim-lua/plenary.nvim.git"
     },
-    "render-markdown.nvim": {
-      "rev": "d0eec75532054052517b493f70d9e804fb40a35c",
-      "src": "https://github.com/MeanderingProgrammer/render-markdown.nvim.git"
-    },
     "sidekick.nvim": {
       "rev": "1766d2d4e34613cfa32c805f4e3a0566e99de387",
       "src": "https://github.com/folke/sidekick.nvim.git"
@@ -133,10 +97,6 @@
     "snacks.nvim": {
       "rev": "f0b53692ffae53647b2cfd2627e8d9254994fa04",
       "src": "https://github.com/folke/snacks.nvim.git"
-    },
-    "vellum.nvim": {
-      "rev": "4ec5d4979f7d3fb08a799a432a71b4c7feee9144",
-      "src": "https://github.com/blackhat-7/vellum.nvim"
     },
     "vim-dadbod": {
       "rev": "6d1d41da4873a445c5605f2005ad2c68c99d8770",
@@ -157,10 +117,6 @@
     "yazi.nvim": {
       "rev": "edd657bbfff63e2fc7f8a69db01af50e9d7d770b",
       "src": "https://github.com/mikavilpas/yazi.nvim.git"
-    },
-    "zenbones.nvim": {
-      "rev": "8304d8df9b823ff11e103afa62f38c39f534abe6",
-      "src": "https://github.com/mcchrish/zenbones.nvim.git"
     }
   }
 }

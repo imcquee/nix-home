@@ -42,7 +42,6 @@ let
     starship
 
     # Git
-    lazygit
     gh
     lazycommit
 
@@ -59,19 +58,14 @@ let
     yazi
     bat
     zoxide
-    zellij
-    serpl
     ffmpeg
     pandoc
     jjui
     nushell
     # zenith-nvidia
 
-    # Docker tools
-    lazydocker
-
     # Formatters
-    nixpkgs-fmt
+    nixfmt
 
     # DB
     pspg

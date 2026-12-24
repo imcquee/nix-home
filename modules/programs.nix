@@ -57,11 +57,6 @@ in
           key = "${homeDir}/.ssh/id_ed25519.pub";
         };
         aliases = {
-          push = [
-            "git"
-            "push"
-            "--allow-new"
-          ];
           sync = [
             "git"
             "fetch"

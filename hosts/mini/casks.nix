@@ -12,6 +12,5 @@ _:
   "devcleaner"
 
   # Work
-  "orbstack"
   "android-studio"
 ]

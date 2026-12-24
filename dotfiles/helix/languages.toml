@@ -45,7 +45,7 @@ language-servers = [ "codebook", "tailwindcss-ls" ]
 [[language]]
 name = "nix"
 language-servers = [ "nixd", "nil" ]
-formatter = { command = "nixpkgs-fmt" }
+formatter = { command = "nixfmt" }
 auto-format = true
 
 [[language]]

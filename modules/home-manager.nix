@@ -2,7 +2,6 @@
 , userEmail
 , fullName
 , withGUI
-, helix
 , neovim-nightly-overlay
 , homeDir
 , ...
@@ -17,7 +16,6 @@
       userEmail
       fullName
       withGUI
-      helix
       neovim-nightly-overlay
       homeDir
       ;

@@ -69,7 +69,6 @@ jj-starship.url = "github:dmmulroy/jj-starship";
 
       # Common Configurations
       linux_x86 = "x86_64-linux";
-      darwin_x86 = "x86_64-darwin";
       darwin_ARM = "aarch64-darwin";
 
       # Conditional defaults
@@ -125,27 +124,6 @@ jj-starship.url = "github:dmmulroy/jj-starship";
           jovian-nixos.nixosModules.default
           { nixpkgs.overlays = [ nur.overlays.default claude-code.overlays.default ]; }
           home-manager.nixosModules.home-manager
-          ./modules/home-manager.nix
-        ];
-      };
-
-      # Darwin Configuration
-      darwinConfigurations."MBP2018" = nix-darwin.lib.darwinSystem {
-        system = darwin_x86;
-        specialArgs =
-          inputs
-          // userInfo
-          // {
-            withGUI = defaults.withGUI;
-            homeDir = "/Users/${userInfo.userName}";
-          };
-        modules = [
-          { nixpkgs.overlays = [ claude-code.overlays.default ]; }
-          ./hosts/MBP2018/configuration.nix
-          nix-homebrew.darwinModules.nix-homebrew
-          ./hosts/MBP2018/homebrew.nix
-          ./modules/path.nix
-          home-manager.darwinModules.home-manager
           ./modules/home-manager.nix
         ];
       };

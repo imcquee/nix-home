@@ -159,10 +159,10 @@ set("c", "<c-s>", function()
 end, { desc = "Toggle Flash Search" })
 
 -- Package Info Typescript
-set("n", "<leader>ns", "<cmd>lua require('package-info').show()<cr>",
-  { silent = true, noremap = true }, { desc = "Show Package Info" })
-set("n", "<leader>np", "<cmd>lua require('package-info').change_version()<cr>",
-  { silent = true, noremap = true }, { desc = "Change Package Version" })
+set("n", "<leader>ns", function() require("package-info").show() end,
+  { silent = true, desc = "Show Package Info" })
+set("n", "<leader>np", function() require("package-info").change_version() end,
+  { silent = true, desc = "Change Package Version" })
 
 -- Plugins
 set("n", "<leader>u", function() vim.pack.update() end, { desc = "Update Plugins" })

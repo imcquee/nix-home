@@ -16,7 +16,6 @@ A-y = [
   ':open %sh{cat /tmp/unique-file}',
   ':redraw',
 ]
-A-g = [":new", ":insert-output lazygit", ":buffer-close!", ":redraw"]
 
 [editor.lsp]
 display-inlay-hints = true

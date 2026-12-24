@@ -64,12 +64,12 @@ Installation guide: <https://nixos.org/manual/nixos/unstable/#sec-installation-m
 4. Rebuild host
 
     ```bash
-    nix run nix-darwin/master#darwin-rebuild -- switch --flake nix-home/.#MBP2018
+    nix run nix-darwin/master#darwin-rebuild -- switch --flake nix-home/.#MBA2025
     # or
     nix run nix-darwin/master#darwin-rebuild -- switch --flake nix-home/.#mini
     ```
 
-5. On subsequent runs, just run rebuild <hostname> e.g. : `rebuild MBP2018`
+5. On subsequent runs, just run rebuild <hostname> e.g. : `rebuild MBA2025`
 
 ### 🏡 Home-Manger setup
 

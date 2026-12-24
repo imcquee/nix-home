@@ -1,5 +1,5 @@
 vim.lsp.enable("gleam")
-vim.lsp.enable("nil")
+vim.lsp.enable("nil_ls")
 vim.lsp.enable("nixd")
 vim.lsp.enable("codebook")
 vim.lsp.enable("vtsls")

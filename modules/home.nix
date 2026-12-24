@@ -1,5 +1,6 @@
 {
   pkgs,
+  lib,
   config,
   specialArgs,
   ...
@@ -19,7 +20,10 @@ in
   home.homeDirectory = homeDir;
   xdg.enable = true;
   home.stateVersion = "24.05";
-  home.packages = pkgs.callPackage ./packages.nix { inherit withGUI neovim-nightly-overlay; };
+  home.packages =
+    pkgs.callPackage ./packages.nix { inherit withGUI neovim-nightly-overlay; }
+    # Hosts with zellij-app use the Homebrew zellij instead
+    ++ lib.optional (!(config.programs.zellij-app.enable or false)) pkgs.zellij;
   home.sessionVariables = {
     PSQL_PAGER = "pspg";
     EDITOR = "nvim";
@@ -32,9 +36,6 @@ in
 
       # Include existing PATH
       "$PATH"
-
-      # Orbstack
-      "~/.orbstack/bin"
     ];
   };
 
@@ -48,10 +49,6 @@ in
   # Copy symlink for zellij
   home.file.".config/zellij".source =
     config.lib.file.mkOutOfStoreSymlink "${homeDir}/nix-home/dotfiles/zellij";
-
-  # Copy symlink for lazygit
-  home.file."${config.xdg.configHome}/lazygit".source =
-    config.lib.file.mkOutOfStoreSymlink "${homeDir}/nix-home/dotfiles/lazygit";
 
   # Copy symlink for kanata
   home.file.".config/kanata".source =
@@ -80,10 +77,6 @@ in
   # Copy symlinks for lazycommit
   home.file.".config/.lazycommit.prompts.yaml".source =
     config.lib.file.mkOutOfStoreSymlink "${homeDir}/nix-home/dotfiles/lazycommit/.lazycommit.prompts.yaml";
-
-  # Copy symlinks for pspg
-  home.file.".config/.pspgconf".source =
-    config.lib.file.mkOutOfStoreSymlink "${homeDir}/nix-home/dotfiles/pspg/.pspgconf";
 
   # JJUI
   home.file.".config/jjui".source =
