@@ -37,6 +37,10 @@ jj-starship.url = "github:dmmulroy/jj-starship";
       url = "github:JetBrains/homebrew-utils";
       flake = false;
     };
+    homebrew-ardia = {
+      url = "github:ardia-browser/homebrew-tap";
+      flake = false;
+    };
     zen-browser.url = "github:MarceColl/zen-browser-flake";
     nur.url = "github:nix-community/NUR";
     claude-code.url = "github:sadjow/claude-code-nix";

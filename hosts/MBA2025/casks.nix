@@ -2,7 +2,8 @@ _:
 
 [
   # Browsers
-  "arc"
+  "ardia-browser/tap/ardia"
+
   # Terminal
   "ghostty@tip"
 

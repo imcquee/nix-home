@@ -3,6 +3,7 @@
 , homebrew-cask
 , homebrew-bundle
 , homebrew-jetbrains-utils
+, homebrew-ardia
 , brew-src
 , userName
 , config
@@ -16,7 +17,7 @@
       cleanup = "uninstall";
     };
     taps = builtins.map
-      (name: if name == "jetbrains/homebrew-utils" then { inherit name; trusted = true; } else name)
+      (name: if builtins.elem name [ "jetbrains/homebrew-utils" "ardia-browser/homebrew-tap" ] then { inherit name; trusted = true; } else name)
       (builtins.attrNames config.nix-homebrew.taps);
     casks = pkgs.callPackage ./casks.nix { };
     brews = [
@@ -37,6 +38,7 @@
       "homebrew/homebrew-cask" = homebrew-cask;
       "homebrew/homebrew-bundle" = homebrew-bundle;
       "jetbrains/homebrew-utils" = homebrew-jetbrains-utils;
+      "ardia-browser/homebrew-tap" = homebrew-ardia;
     };
     mutableTaps = false;
     autoMigrate = true;

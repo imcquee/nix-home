@@ -135,6 +135,22 @@
         "type": "github"
       }
     },
+    "homebrew-ardia": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1798118082,
+        "narHash": "sha256-OJmTYh137rxP0Ts65sEf+1OnAX+9Jfmwe3ukZgS45Mo=",
+        "owner": "ardia-browser",
+        "repo": "homebrew-tap",
+        "rev": "59bdd49c787be5040333b6b1dcff1a66db717280",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ardia-browser",
+        "repo": "homebrew-tap",
+        "type": "github"
+      }
+    },
     "homebrew-bundle": {
       "flake": false,
       "locked": {
@@ -502,6 +518,7 @@
         "claude-code": "claude-code",
         "hdrvulkan": "hdrvulkan",
         "home-manager": "home-manager",
+        "homebrew-ardia": "homebrew-ardia",
         "homebrew-bundle": "homebrew-bundle",
         "homebrew-cask": "homebrew-cask",
         "homebrew-core": "homebrew-core",
